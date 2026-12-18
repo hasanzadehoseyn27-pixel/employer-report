@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fa" dir="rtl" data-theme="light">
+<html lang="fa" dir="rtl" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -155,11 +155,6 @@ tr:last-child td { border-bottom: 0; }
 <body>
 <div class="container">
 
-  <div class="toolbar">
-    <button class="btn" id="themeBtn">🌙 حالت شب</button>
-    <button class="btn btn-print" onclick="window.print()">🖨️ چاپ / ذخیره PDF</button>
-  </div>
-
   <header class="hero">
     <span class="hero-tag">گزارش مهارت‌آموزی و فعالیت عملی — سیستم مدیریت مهندسی Neco</span>
     <h1>خلاصهٔ دستاوردها: تسلط بر ساختار دیتابیس Neco و Stored Procedureها</h1>
@@ -274,14 +269,5 @@ tr:last-child td { border-bottom: 0; }
 
 </div>
 
-<script>
-const btn = document.getElementById('themeBtn');
-btn.addEventListener('click', () => {
-  const cur = document.documentElement.getAttribute('data-theme');
-  const next = cur === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  btn.textContent = next === 'dark' ? '☀️ حالت روز' : '🌙 حالت شب';
-});
-</script>
 </body>
 </html>
