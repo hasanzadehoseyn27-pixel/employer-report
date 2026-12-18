@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>گزارش تسلط عملی بر ساختار دیتابیس Neco و گزارش‌سازی SQL</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --font-ui: "Vazirmatn", "IRANSans", "Segoe UI", Tahoma, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  --radius: 14px;
+  --purple: #6d28d9; --purple-bg: rgba(109, 40, 217, .09);
+  --teal:   #0f766e; --teal-bg:   rgba(15, 118, 110, .09);
+  --orange: #c2410c; --orange-bg: rgba(194, 65, 12, .09);
+  --green:  #15803d; --green-bg:  rgba(21, 128, 61, .10);
+  --rose:   #be123c; --rose-bg:   rgba(190, 18, 60, .09);
+  --amber:  #b45309; --amber-bg:  rgba(180, 83, 9, .09);
+}
+html[data-theme="light"] {
+  --bg: #f5f4f8; --panel: #ffffff; --panel-2: #faf9fc;
+  --text: #27272a; --strong: #18181b; --muted: #64748b;
+  --border: #e4e4e7; --shadow: 0 4px 20px rgba(0,0,0,.05);
+}
+html[data-theme="dark"] {
+  --bg: #111015; --panel: #191820; --panel-2: #21202b;
+  --text: #e4e4e7; --strong: #fafafa; --muted: #a1a1aa;
+  --border: #2e2c3b; --shadow: 0 6px 24px rgba(0,0,0,.45);
+  --purple: #a78bfa; --teal: #2dd4bf; --orange: #fb923c;
+  --green: #4ade80; --rose: #fb7185; --amber: #fbbf24;
+}
+body {
+  margin: 0; font-family: var(--font-ui); font-size: 14.5px; line-height: 1.85;
+  background: var(--bg); color: var(--text); padding: 28px 18px 60px;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.toolbar {
+  display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 16px;
+}
+.btn {
+  border: 1px solid var(--border); background: var(--panel); color: var(--text);
+  padding: 7px 14px; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 13px;
+  font-weight: 600; transition: all .15s;
+}
+.btn:hover { border-color: var(--purple); color: var(--purple); }
+.btn-print { background: var(--purple); color: #fff; border-color: var(--purple); }
+.btn-print:hover { opacity: .92; color: #fff; }
+
+.hero {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 28px 30px; box-shadow: var(--shadow); margin-bottom: 20px;
+  border-top: 5px solid var(--purple);
+}
+.hero-tag {
+  display: inline-block; background: var(--purple-bg); color: var(--purple);
+  font-weight: 700; font-size: 12px; padding: 3px 12px; border-radius: 999px; margin-bottom: 10px;
+}
+h1 { margin: 0 0 8px; font-size: 23px; color: var(--strong); }
+.subtitle { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+.stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 18px; box-shadow: var(--shadow);
+}
+.stat-num { font-size: 26px; font-weight: 800; line-height: 1.2; margin-bottom: 4px; }
+.stat-lbl { font-size: 13px; color: var(--muted); }
+
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 22px 24px; box-shadow: var(--shadow); margin-bottom: 20px;
+}
+h2 {
+  margin: 0 0 14px; font-size: 17.5px; color: var(--strong);
+  padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.badge {
+  display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+}
+.b-purple { background: var(--purple-bg); color: var(--purple); }
+.b-teal   { background: var(--teal-bg);   color: var(--teal); }
+.b-orange { background: var(--orange-bg); color: var(--orange); }
+.b-green  { background: var(--green-bg);  color: var(--green); }
+.b-rose   { background: var(--rose-bg);   color: var(--rose); }
+.b-amber  { background: var(--amber-bg);  color: var(--amber); }
+
+code {
+  font-family: var(--font-mono); font-size: 12.5px; background: var(--panel-2);
+  border: 1px solid var(--border); padding: 1px 6px; border-radius: 6px;
+  direction: ltr; unicode-bidi: embed; color: var(--strong);
+}
+
+table {
+  width: 100%; border-collapse: collapse; margin: 10px 0 4px; font-size: 13.5px;
+}
+th, td {
+  padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top;
+}
+th { background: var(--panel-2); color: var(--strong); font-weight: 700; }
+tr:last-child td { border-bottom: 0; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.mini-box {
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 11px; padding: 14px 16px;
+}
+.mini-box h3 { margin: 0 0 6px; font-size: 14.5px; color: var(--strong); }
+.mini-box p { margin: 0; font-size: 13.5px; color: var(--text); }
+
+.check-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.check-list li {
+  padding: 9px 14px; background: var(--panel-2); border-radius: 10px;
+  border-inline-start: 4px solid var(--green); font-size: 13.8px;
+}
+
+@media print {
+  .toolbar { display: none; }
+  body { background: #fff; padding: 0; }
+  .card, .hero, .stat-card { box-shadow: none; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="toolbar">
+    <button class="btn" id="themeBtn">🌙 حالت شب</button>
+    <button class="btn btn-print" onclick="window.print()">🖨️ چاپ / ذخیره PDF</button>
+  </div>
+
+  <header class="hero">
+    <span class="hero-tag">گزارش مهارت‌آموزی و فعالیت عملی — سیستم مدیریت مهندسی Neco</span>
+    <h1>خلاصهٔ دستاوردها: تسلط بر ساختار دیتابیس Neco و Stored Procedureها</h1>
+    <p class="subtitle">شناخت معماری جداول، روابط کلیدی، پیاده‌سازی عملی در محیط SQL Server (SSMS) و آماده‌سازی برای گزارش‌گیری</p>
+  </header>
+
+  <section class="stats">
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--purple)">۱۵ جدول</div>
+      <div class="stat-lbl">شناخت کامل ساختار و روابط جداول هستهٔ Neco</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--teal)">۴ SP جدید</div>
+      <div class="stat-lbl">طراحی، پیاده‌سازی و اجرای عملی در SSMS</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--orange)">۶ بخش اصلی</div>
+      <div class="stat-lbl">پروژه، چارت، کارتابل، تأییدها، فرم‌های EAV و گزارش‌ها</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--green)">آمادهٔ اجرا</div>
+      <div class="stat-lbl">تست‌شده روی دیتابیس شبیه‌سازی‌شدهٔ <code>NecoPracticeDB</code></div>
+    </div>
+  </section>
+
+  <!-- Section 1: Architecture & Tables -->
+  <section class="card">
+    <h2><span class="badge b-purple">بخش ۱</span> تسلط بر معماری و روابط جداول دیتابیس Neco</h2>
+    <div class="grid-2">
+      <div class="mini-box">
+        <h3>۱. ساختار درختی پروژه و فعالیت</h3>
+        <p>درک سلسله‌مراتب <code>nProjects</code> (با کلید <code>GUID</code>) ← <code>nPrograms</code> (برنامه‌ها / WBS) ← <code>nProgramFields</code> به عنوان جدول مرکزی سیستم و رعایت قانون حذف منطقی (<code>IsVisible = 1</code>).</p>
+      </div>
+      <div class="mini-box">
+        <h3>۲. چارت سازمانی (سمت و کاربر)</h3>
+        <p>شناخت دلیل اتصال فعالیت‌ها و وظایف به سمت سازمانی (<code>nPosts</code>) به جای شخص و مسیر رسیدن به نام کاربر از طریق ستون <code>OwnerID</code> در جدول <code>nUsers</code>.</p>
+      </div>
+      <div class="mini-box">
+        <h3>۳. کارتابل وظایف و پیگیری‌ها</h3>
+        <p>تسلط بر جدول <code>nTasks</code>، تفکیک کارتابل دریافتی (<code>ReceiverID</code> / MyTasks) از دستورات ارسالی (<code>SenderID</code> / MyOrders) و پیگیری‌ها (<code>nExpedits</code>).</p>
+      </div>
+      <div class="mini-box">
+        <h3>۴. زنجیرهٔ گردش تأیید و امضاها</h3>
+        <p>شناخت جریان چندمرحله‌ای تأیید از فعالیت به <code>nWFs</code> (پروندهٔ گردش کار) ← <code>nWFBoxes</code> (مراحل) ← <code>nApprovals</code> (ثبت نظر و امضای هر سمت).</p>
+      </div>
+      <div class="mini-box">
+        <h3>۵. ساختار پویای فرم‌ها (EAV) و متادیتا</h3>
+        <p>درک نحوهٔ ذخیره‌سازی سطری فرم‌ها در <code>nEntityTypes</code>، <code>nEntities</code>، <code>nEntityFields</code>، <code>nEntityValues</code> و همچنین مشخصات جانبی فعالیت‌ها در <code>nPFIMetaValues</code>.</p>
+      </div>
+      <div class="mini-box">
+        <h3>۶. گزارش‌های مهندسی (All Rev / Last Rev)</h3>
+        <p>شناخت ساختار و تفاوت گزارش تاریخچهٔ کامل بازنگری‌ها (<code>sp_AllRev</code>) با گزارش آخرین وضعیت مدرک (<code>sp_ENGReportEdite1</code>) و منابع داده‌ای آن‌ها.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Hands-on Practice -->
+  <section class="card">
+    <h2><span class="badge b-teal">بخش ۲</span> پیاده‌سازی‌های عملی انجام‌شده در SQL Server (SSMS)</h2>
+    <p style="margin-top:0; color:var(--muted);">راه‌اندازی محیط تمرینی <code>NecoPracticeDB</code> منطبق با ساختار جداول Neco و ساخت و تست عملی رویه‌های زیر:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>نام رویه (SP)</th>
+          <th>جداول درگیر</th>
+          <th>مهارت و خروجی پیاده‌سازی‌شده</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>dbo.Approval_Flow</code></td>
+          <td><code>nApprovals</code>، <code>nPosts</code>، <code>nUsers</code>، <code>nWFBoxes</code>، <code>nWFs</code></td>
+          <td>بررسی ساختار، تحلیل شرط‌های فیلتر و اجرای عملی گردش تأیید برای یک فعالیت مشخص.</td>
+        </tr>
+        <tr>
+          <td><code>dbo.Practice_1_Activities</code></td>
+          <td><code>nProgramFields</code>، <code>nPrograms</code>، <code>nProjects</code></td>
+          <td>اتصال چندجدولی با <code>INNER JOIN</code> و اعمال فیلتر رکوردهای فعال (<code>IsVisible = 1</code>).</td>
+        </tr>
+        <tr>
+          <td><code>dbo.Practice_2_ActivitiesWithOwner</code></td>
+          <td>جداول بالا + <code>nPosts</code>، <code>nUsers</code></td>
+          <td>استخراج سمت و نام شخص مجری (<code>ActorId → OwnerID</code>) همراه با پارامتر ورودی اختیاری <code>@ProgramID</code>.</td>
+        </tr>
+        <tr>
+          <td><code>dbo.Practice_3_TasksReport</code></td>
+          <td><code>nTasks</code>، <code>nProgramFields</code>، <code>nPosts</code> (۲ بار)، <code>nUsers</code></td>
+          <td>گزارش کارتابل با اتصال هم‌زمان فرستنده و گیرنده، فیلتر <code>@ReceiverPostID</code> و محاسبهٔ روزهای تأخیر با <code>CASE</code> و <code>DATEDIFF</code>.</td>
+        </tr>
+        <tr>
+          <td><code>dbo.Practice_4_TransmittalPivot</code></td>
+          <td><code>nProgramFields</code>، <code>nEntities</code>، <code>nEntityValues</code>، <code>nEntityFields</code></td>
+          <td>تبدیل داده‌های سطری فرم ترنسمیتال (EAV) به ستون‌های مستقل گزارش با استفاده از <code>PIVOT</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Section 3: Readiness -->
+  <section class="card">
+    <h2><span class="badge b-green">بخش ۳</span> آمادگی عملی برای کار روی گزارش‌های شرکت</h2>
+    <ul class="check-list">
+      <li>توانایی اتصال جداول مختلف دیتابیس Neco با <code>INNER JOIN</code> و استخراج ستون‌های مورد نیاز گزارش‌ها.</li>
+      <li>درک کامل تبدیل داده‌های فرم‌های پویا (<code>nEntityValues</code>) به جدول‌های ستونی استاندارد (<code>PIVOT</code>) جهت استفاده در گزارش‌ها یا Power BI.</li>
+      <li>توانایی نوشتن شرط‌های فیلتر، پارامترهای ورودی SP و محاسبهٔ شاخص‌های زمانی و تأخیر (<code>DATEDIFF</code> / <code>ExpiredDate</code> / <code>DateComplet</code>).</li>
+      <li>آمادگی کامل برای کار روی دیتابیس اصلی شرکت (<code>DehdashtDB</code>) جهت ویرایش گزارش‌های موجود و ساخت گزارش‌های جدید درخواستی.</li>
+      <li>محیط هوشمند <strong>Antigravity</strong> نیز به همراه ساختار کامل جداول و رویه‌های ذخیره‌شدهٔ سیستم Neco به‌صورت کامل پیکربندی و شناسانده شده و برای تحلیل سریع، ویرایش و ساخت گزارش‌های جدید کاملاً آمادهٔ کار است.</li>
+    </ul>
+  </section>
+
+</div>
+
+<script>
+const btn = document.getElementById('themeBtn');
+btn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  btn.textContent = next === 'dark' ? '☀️ حالت روز' : '🌙 حالت شب';
+});
+</script>
+</body>
+</html>
